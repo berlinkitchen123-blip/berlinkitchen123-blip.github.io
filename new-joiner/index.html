@@ -42,7 +42,9 @@ header{padding-block:20px 32px}
 h1{font-size:clamp(34px,6vw,52px);margin-top:28px}
 h1 img{display:block;width:100%;height:auto;margin-top:12px}
 .lead{font-size:clamp(17px,2.4vw,20px);max-width:36em;margin-top:22px}
-.pills{list-style:none;padding:0;margin:16px 0 14px;display:flex;flex-wrap:wrap;gap:8px}
+.pills{list-style:none;padding:0;margin:16px 0 20px;display:flex;flex-wrap:wrap;gap:8px}
+.warn{background:#FFF0ED;color:#9A0103;border:3px solid #9A0103;border-radius:16px;padding:16px 20px;font-size:clamp(19px,2.9vw,23px);line-height:1.35;font-weight:600}
+.warn strong{display:block;font:700 clamp(29px,5vw,40px)/1.05 Roc,"Arial Narrow",sans-serif;margin-bottom:6px}
 .pills li{background:#FFF0ED;border-radius:99px;padding:5px 13px;font-size:15px}
 </style>
 <div class="wrap">
@@ -58,7 +60,7 @@ h1 img{display:block;width:100%;height:auto;margin-top:12px}
   <ul class="pills">
     <li data-de="Pass oder Ausweis">Passport or ID</li><li data-de="Steuer-ID">Tax ID</li><li data-de="Sozialversicherungsausweis">Social security card</li><li data-de="Gesundheitskarte">Health insurance card</li><li>IBAN</li><li data-de="Küche: Rote Karte">Kitchen: Red Card</li><li data-de="Fahrer:innen: Führerschein">Drivers: license</li>
   </ul>
-  <p class="small" data-de="Diese Seite speichert und verschickt nichts von dem, was du einträgst. Es landet nur in deinem PDF.">This page doesn’t store or send anything you enter. It only goes into your PDF.</p>
+  <p class="warn"><strong data-de="Deine Daten werden nirgends gespeichert.">Your data is not saved anywhere.</strong> <span data-de="Sichere dein PDF, bevor du diese Seite schließt. Sonst ist alles weg, was du ausgefüllt hast.">Save your PDF before you close this page. Otherwise everything you filled in is lost.</span></p>
   <p id="top-msg" class="small" role="status"></p>
 </div>
 </header>
@@ -116,6 +118,7 @@ canvas{display:block;width:100%;height:170px;background:#fff;border:1.5px solid 
       <div class="pad"><canvas id="sig" role="img" aria-labelledby="sig-l"></canvas><button type="button" id="sig-x" data-de="Löschen">Erase</button></div></div>
     <div class="f w6"><label for="typed" data-de="Oder tipp deinen vollen Namen">Or type your full name</label><input id="typed" autocomplete="off" aria-describedby="sig-e"></div>
     <p class="f err" id="sig-e" hidden></p>
+    <p class="f warn"><strong data-de="Deine Daten werden nirgends gespeichert.">Your data is not saved anywhere.</strong> <span data-de="Sichere dein PDF, bevor du diese Seite schließt. Sonst ist alles weg, was du ausgefüllt hast.">Save your PDF before you close this page. Otherwise everything you filled in is lost.</span></p>
     <div class="f go"><button type="button" class="main" id="go" data-de="Mein PDF erstellen">Create my PDF</button><button type="button" id="clear" data-de="Formular leeren">Clear the form</button></div>
     <p class="f" id="msg" role="status"></p>
     <div class="f" id="done" tabindex="-1" hidden>
@@ -193,7 +196,8 @@ const D=[
 
 /* ---------- Page ---------- */
 const $=i=>document.getElementById(i),F=S.flatMap(s=>s.f.map(f=>Object.assign(f,{if:[...s.if||[],...f.if||[]]})));
-let lang='en';
+let lang='en',unsaved=false;
+addEventListener('beforeunload',e=>{if(unsaved&&!window.claude)e.preventDefault()});
 const L=(en,de)=>lang==='de'?de:en;
 const tag=(t,at,en,de)=>`<${t} ${at} data-de="${de}">${en}</${t}>`;
 const err=id=>`<p class="err" id="${id}-e" hidden></p>`;
@@ -231,7 +235,7 @@ const showMissing=()=>{const m=missing();$('miss').hidden=!m.length;$('miss-l').
 
 const find=e=>F.find(f=>f.id===e.target.name);
 $('form').addEventListener('focusout',e=>{const f=find(e);if(!f||f.opt)return;if(f.fmt)e.target.value=f.fmt(e.target.value);if(e.target.value||e.target.validity.badInput)check(f)});
-$('form').addEventListener('input',e=>{const f=find(e);if(f&&!$(f.id+'-e').hidden)check(f);sync();$('done').hidden=true;$('msg').textContent='';if(e.target.id==='typed')say($('sig-e'),null)});
+$('form').addEventListener('input',e=>{unsaved=true;const f=find(e);if(f&&!$(f.id+'-e').hidden)check(f);sync();$('done').hidden=true;$('msg').textContent='';if(e.target.id==='typed')say($('sig-e'),null)});
 
 /* ---------- Document photos: shrunk on the device, kept in memory only ---------- */
 const files=Object.fromEntries(D.map(d=>[d.id,[]]));
@@ -254,7 +258,7 @@ let ink=[],cur=null;const cv=$('sig'),cx=cv.getContext('2d');
 const draw=()=>{const r=cv.getBoundingClientRect(),k=window.devicePixelRatio||1;if(!r.width)return;cv.width=r.width*k;cv.height=r.height*k;cx.scale(k,k);cx.lineWidth=2.2;cx.lineCap=cx.lineJoin='round';cx.strokeStyle='#1D0505';
   for(const s of ink){cx.beginPath();s.forEach(([x,y],i)=>cx[i?'lineTo':'moveTo'](x*r.width,y*r.width));if(s.length<2)cx.lineTo(s[0][0]*r.width+.1,s[0][1]*r.width);cx.stroke()}};
 const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.width].map(n=>+n.toFixed(4))};
-cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);ink.push(cur=[at(e)]);draw();say($('sig-e'),null);$('done').hidden=true};
+cv.onpointerdown=e=>{unsaved=true;e.preventDefault();cv.setPointerCapture(e.pointerId);ink.push(cur=[at(e)]);draw();say($('sig-e'),null);$('done').hidden=true};
 cv.onpointermove=e=>{if(cur){cur.push(at(e));draw()}};
 cv.onpointerup=cv.onpointercancel=()=>{cur=null};
 $('sig-x').onclick=()=>{ink=[];draw();$('done').hidden=true};
@@ -347,11 +351,11 @@ $('blank').onclick=()=>run($('blank'),$('top-msg'),async()=>{await save(await ma
 $('go').onclick=()=>{$('done').hidden=true;const e=F.filter(check),sig=signed()?null:['Please sign or type your name.','Bitte unterschreib oder tipp deinen Namen.'];say($('sig-e'),sig);
   const n=e.length+!!sig;if(n){$('msg').textContent=L(n>1?`${n} answers still need your attention.`:'1 answer still needs your attention.',n>1?`Bei ${n} Angaben fehlt noch etwas.`:'Bei einer Angabe fehlt noch etwas.');
     const f=e[0],t=f?$(f.id)||$(f.id+'-'+f.opt[0][0]):$('typed');t.focus({preventScroll:true});t.scrollIntoView({block:'center'});return}
-  run($('go'),$('msg'),async()=>{const nm=s=>val(s).normalize('NFC').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'');await save(await make(false),`${nm('last')}_${nm('first')}_new-joiner.pdf`);next();$('done').hidden=false;showMissing();$('done').focus()})};
+  run($('go'),$('msg'),async()=>{const nm=s=>val(s).normalize('NFC').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'');await save(await make(false),`${nm('last')}_${nm('first')}_new-joiner.pdf`);unsaved=false;next();$('done').hidden=false;showMissing();$('done').focus()})};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(MAIL);$('copy').textContent=L('Copied','Kopiert')}catch{getSelection().selectAllChildren($('mail'))}};
 $('mail').textContent=MAIL;
 let armed;$('clear').onclick=()=>{const b=$('clear');if(!armed){armed=setTimeout(()=>{armed=0;b.textContent=b.dataset[lang]},5000);b.textContent=L('Press again to clear everything','Noch einmal drücken, um alles zu leeren');return}
-  clearTimeout(armed);armed=0;b.textContent=b.dataset[lang];$('form').reset();for(const d of D){files[d.id].forEach(x=>x.url&&URL.revokeObjectURL(x.url));files[d.id]=[];list(d);say($(d.id+'-e'),null)}
+  clearTimeout(armed);armed=0;unsaved=false;b.textContent=b.dataset[lang];$('form').reset();for(const d of D){files[d.id].forEach(x=>x.url&&URL.revokeObjectURL(x.url));files[d.id]=[];list(d);say($(d.id+'-e'),null)}
   ink=[];draw();F.forEach(f=>{say($(f.id+'-e'),null);($(f.id)||$('f-'+f.id)).removeAttribute('aria-invalid')});say($('sig-e'),null);$('msg').textContent='';$('done').hidden=true;sync();scrollTo(0,0)};
 for(const l of['en','de'])$('l-'+l).onclick=()=>setLang(l);
 
