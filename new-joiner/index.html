@@ -27,10 +27,29 @@ button,.btn,.add{font:600 16px/1.2 Figtree,sans-serif;min-height:44px;padding:10
 button:disabled{opacity:.55;cursor:default}
 :focus-visible,label:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
 a{color:inherit;font-weight:600}
+.warn.warn{background:#FFF0ED;color:#9A0103;border:3px solid #9A0103;border-radius:16px;padding:16px 20px;font-size:clamp(19px,2.9vw,23px);line-height:1.35;font-weight:600}
+.warn strong{display:block;font:700 clamp(29px,5vw,40px)/1.05 Roc,"Arial Narrow",sans-serif;margin-bottom:6px}
+.flash{animation:flash 1.6s steps(1) infinite}@keyframes flash{50%{background:#9A0103;color:#FFF0ED}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+
+<div id="gate" class="band">
+<style>
+#gate{min-height:100vh;min-height:100svh;display:grid;align-content:center;justify-items:center;gap:clamp(24px,5vh,44px);padding:28px 20px}
+#gate[hidden]{display:none}
+#gate img{width:min(100%,380px);height:auto}
+#gate .warn{width:min(100%,860px);padding:clamp(24px,5vw,48px);font-size:clamp(22px,3.6vw,32px)}
+#gate h1{font-size:clamp(42px,8.6vw,78px);line-height:1;margin:0 0 .3em}
+#ok{font-size:clamp(20px,3vw,24px);min-height:64px;padding-inline:36px}
+</style>
+<img src="logo-red.png" alt="Bella&amp;Bona" width="1201" height="211">
+<div class="warn flash"><h1 data-de="Deine Daten werden nirgends gespeichert.">Your data is not saved anywhere.</h1><p data-de="Sichere dein PDF, bevor du diese Seite schließt. Sonst ist alles weg, was du ausgefüllt hast.">Save your PDF before you close this page. Otherwise everything you filled in is lost.</p></div>
+<button type="button" class="main" id="ok" data-de="OK, verstanden">OK, I understand</button>
+</div>
+
+<div id="app" hidden>
 
 <header class="band">
 <style>
@@ -39,14 +58,10 @@ header{padding-block:20px 32px}
 .lang{display:flex;gap:4px}
 .lang button{border-color:transparent;padding-inline:14px}
 .lang button[aria-pressed=true]{background:#1D0505;color:#FFF0ED}
-h1{font-size:clamp(34px,6vw,52px);margin-top:28px}
-h1 img{display:block;width:100%;height:auto;margin-top:12px}
+header h1{font-size:clamp(34px,6vw,52px);margin-top:28px;outline:0}
+header h1 img{display:block;width:100%;height:auto;margin-top:12px}
 .lead{font-size:clamp(17px,2.4vw,20px);max-width:36em;margin-top:22px}
 .pills{list-style:none;padding:0;margin:16px 0 20px;display:flex;flex-wrap:wrap;gap:8px}
-p.warn{background:#FFF0ED;color:#9A0103;border:3px solid #9A0103;border-radius:16px;padding:16px 20px;font-size:clamp(19px,2.9vw,23px);line-height:1.35;font-weight:600}
-.flash{animation:flash 1.6s steps(1) infinite}@keyframes flash{50%{background:#9A0103;color:#FFF0ED}}
-.warn button{display:flex;margin-top:12px}
-.warn strong{display:block;font:700 clamp(29px,5vw,40px)/1.05 Roc,"Arial Narrow",sans-serif;margin-bottom:6px}
 .pills li{background:#FFF0ED;border-radius:99px;padding:5px 13px;font-size:15px}
 </style>
 <div class="wrap">
@@ -57,12 +72,11 @@ p.warn{background:#FFF0ED;color:#9A0103;border:3px solid #9A0103;border-radius:1
     </div>
     <button type="button" id="blank"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.5 7 8 10.500 11.500 7M2.500 14h11"/></svg><span data-de="Leeres PDF">Blank PDF</span></button>
   </div>
-  <h1><span data-de="Dein Start bei">Your start at</span> <img src="logo-red.png" alt="Bella&amp;Bona" width="1201" height="211"></h1>
+  <h1 id="top" tabindex="-1"><span data-de="Dein Start bei">Your start at</span> <img src="logo-red.png" alt="Bella&amp;Bona" width="1201" height="211"></h1>
   <p class="lead" data-de="Trag deine Daten ein und wir bereiten deinen Vertrag vor. Am Ende bekommst du ein PDF, das du uns per E-Mail schickst. Halte bereit:">Fill in your details and we’ll prepare your contract. At the end you get one PDF to email us. Have these ready:</p>
   <ul class="pills">
     <li data-de="Pass oder Ausweis">Passport or ID</li><li data-de="Steuer-ID">Tax ID</li><li data-de="Sozialversicherungsausweis">Social security card</li><li data-de="Gesundheitskarte">Health insurance card</li><li>IBAN</li><li data-de="Küche: Rote Karte">Kitchen: Red Card</li><li data-de="Fahrer:innen: Führerschein">Drivers: license</li>
   </ul>
-  <p class="warn flash" id="warn-top"><strong data-de="Deine Daten werden nirgends gespeichert.">Your data is not saved anywhere.</strong> <span data-de="Sichere dein PDF, bevor du diese Seite schließt. Sonst ist alles weg, was du ausgefüllt hast.">Save your PDF before you close this page. Otherwise everything you filled in is lost.</span><button type="button" id="ok" data-de="OK, verstanden">OK, I understand</button></p>
   <p id="top-msg" class="small" role="status"></p>
 </div>
 </header>
@@ -139,6 +153,7 @@ canvas{display:block;width:100%;height:170px;background:#fff;border:1.5px solid 
   <a data-de="Impressum" data-link="https://bellabona.com/en/imprint https://bellabona.com/impressum" target="_blank" rel="noopener">Imprint</a>
   <a data-de="Datenschutz" data-link="https://bellabona.com/en/privacy https://bellabona.com/datenschutz" target="_blank" rel="noopener">Privacy</a>
 </div></footer>
+</div>
 
 <script>
 {
@@ -199,8 +214,11 @@ const D=[
 /* ---------- Page ---------- */
 const $=i=>document.getElementById(i),F=S.flatMap(s=>s.f.map(f=>Object.assign(f,{if:[...s.if||[],...f.if||[]]})));
 let lang='en',unsaved=false;
-const dirty=v=>{unsaved=v;$('warn-end').classList.toggle('flash',v)},alarm=v=>{$('warn-top').classList.toggle('flash',v);$('ok').hidden=!v};
-$('ok').onclick=()=>alarm(false);
+const dirty=v=>{unsaved=v;$('warn-end').classList.toggle('flash',v)};
+const show=form=>{if($('app').hidden!==form)return;$('gate').hidden=form;$('app').hidden=!form;scrollTo(0,0);if(form)$('top').focus({preventScroll:true})};
+const first=()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch{}show(false)};
+$('ok').onclick=()=>{show(true);if(location.hash!=='#fill')location.hash='fill'};
+addEventListener('hashchange',()=>show(location.hash==='#fill'));
 addEventListener('beforeunload',e=>{if(unsaved&&!window.claude)e.preventDefault()});
 const L=(en,de)=>lang==='de'?de:en;
 const tag=(t,at,en,de)=>`<${t} ${at} data-de="${de}">${en}</${t}>`;
@@ -221,7 +239,7 @@ const val=id=>{const r=document.querySelector(`input[type=radio][name=${id}]`);r
 const on=x=>(x.if||[]).every(([id,...ok])=>ok.includes(val(id)));   // is this question or document needed?
 const sync=()=>{[...F,...D].forEach(x=>$('f-'+x.id).hidden=!on(x));S.forEach((s,i)=>$('sections').children[i].hidden=!on(s))};
 const say=(e,m)=>{e.hidden=!m;if(m){[e.dataset.en,e.dataset.de]=m;e.textContent=L(...m)}};
-const setLang=l=>{lang=l;document.documentElement.lang=l;
+const setLang=l=>{lang=l;document.documentElement.lang=l;document.title=L('New joiner form','Personalfragebogen');
   document.querySelectorAll('[data-de]').forEach(e=>{e.dataset.en??=e.textContent;e.textContent=e.dataset[l]});
   document.querySelectorAll('[data-link]').forEach(a=>a.href=a.dataset.link.split(' ')[+(l==='de')]);
   for(const x of['en','de'])$('l-'+x).setAttribute('aria-pressed',x===l);if(!$('done').hidden)showMissing()};
@@ -359,16 +377,17 @@ $('go').onclick=()=>{$('done').hidden=true;const e=F.filter(check),sig=signed()?
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(MAIL);$('copy').textContent=L('Copied','Kopiert')}catch{getSelection().selectAllChildren($('mail'))}};
 $('mail').textContent=MAIL;
 let armed;$('clear').onclick=()=>{const b=$('clear');if(!armed){armed=setTimeout(()=>{armed=0;b.textContent=b.dataset[lang]},5000);b.textContent=L('Press again to clear everything','Noch einmal drücken, um alles zu leeren');return}
-  clearTimeout(armed);armed=0;dirty(false);alarm(true);b.textContent=b.dataset[lang];$('form').reset();for(const d of D){files[d.id].forEach(x=>x.url&&URL.revokeObjectURL(x.url));files[d.id]=[];list(d);say($(d.id+'-e'),null)}
-  ink=[];draw();F.forEach(f=>{say($(f.id+'-e'),null);($(f.id)||$('f-'+f.id)).removeAttribute('aria-invalid')});say($('sig-e'),null);$('msg').textContent='';$('done').hidden=true;sync();scrollTo(0,0)};
+  clearTimeout(armed);armed=0;dirty(false);b.textContent=b.dataset[lang];$('form').reset();for(const d of D){files[d.id].forEach(x=>x.url&&URL.revokeObjectURL(x.url));files[d.id]=[];list(d);say($(d.id+'-e'),null)}
+  ink=[];draw();F.forEach(f=>{say($(f.id+'-e'),null);($(f.id)||$('f-'+f.id)).removeAttribute('aria-invalid')});say($('sig-e'),null);$('msg').textContent='';$('done').hidden=true;sync();first()};
 for(const l of['en','de'])$('l-'+l).onclick=()=>setLang(l);
 
 /* ---------- Start; after an update of the page, put back what was typed (never bank, tax or insurance numbers) ---------- */
 const PRIVATE=['iban','tax','sv','kv'];
-window.claude?.hot?.snapshot?.(()=>({lang,ink,typed:$('typed').value,v:F.filter(f=>!PRIVATE.includes(f.id)).map(f=>[f.id,val(f.id)])}));
+window.claude?.hot?.snapshot?.(()=>({lang,open:!$('app').hidden,ink,typed:$('typed').value,v:F.filter(f=>!PRIVATE.includes(f.id)).map(f=>[f.id,val(f.id)])}));
+const own=()=>(navigator.languages||[navigator.language]).map(l=>l.slice(0,2).toLowerCase()).find(l=>l==='de'||l==='en')||'en';
 const start=s=>{for(const [id,v] of s?.v||[]){const f=F.find(f=>f.id===id);if(!f||!v)continue;if(f.opt){const r=$(id+'-'+v);if(r)r.checked=true}else $(id).value=v}
-  ink=s?.ink||[];$('typed').value=s?.typed||'';setLang(s?.lang==='de'?'de':'en');sync();draw()};
-setLang('en');sync();
+  ink=s?.ink||[];$('typed').value=s?.typed||'';setLang(s?.lang||own());sync();draw();if(s?.open)show(true)};
+first();setLang('en');sync();
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 }
 </script>
