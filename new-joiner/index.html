@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- the page may load only its own files and the two PDF libraries, and may send nothing anywhere -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js; style-src 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>New joiner form</title>
+<meta name="description" content="Fill in your details, add your documents and get one PDF to email to us. Personalfragebogen auf Deutsch und Englisch.">
+<meta property="og:title" content="Your start at Bella&amp;Bona">
+<meta property="og:description" content="Fill in your details, add your documents and get one PDF to email to us.">
+<meta name="robots" content="noindex,nofollow">
+<style>
+@font-face{font-family:Roc;src:url(roc-bold.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:Figtree;src:url(figtree-400.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:Figtree;src:url(figtree-600.ttf);font-weight:600;font-display:swap}
+:root{color-scheme:light dark;--pink:#FEACCF;--bg:light-dark(#FFF0ED,#1D0505);--ink:light-dark(#1D0505,#FFF0ED);--accent:light-dark(#9A0103,#FEACCF);--on:light-dark(#FFF0ED,#1D0505);--field:light-dark(#fff,#341316);--line:light-dark(#8A6A6C,#A98387)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1080px;margin:auto;padding-inline:20px}
+.band{color-scheme:light;background:var(--pink);color:var(--ink)}
+h1,h2,h3{font-family:Roc,"Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:32px}h3{font-size:26px}p{margin:0}small,.small{font-size:14px;line-height:1.45}
+button,.btn,.add{font:600 16px/1.2 Figtree,sans-serif;min-height:44px;padding:10px 18px;border-radius:99px;cursor:pointer;color:inherit;background:none;border:1.5px solid currentColor;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible,label:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+a{color:inherit;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<style>
+header{padding-block:20px 32px}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lang{display:flex;gap:4px}
+.lang button{border-color:transparent;padding-inline:14px}
+.lang button[aria-pressed=true]{background:#1D0505;color:#FFF0ED}
+h1{font-size:clamp(34px,6vw,52px);margin-top:28px}
+h1 img{display:block;width:100%;height:auto;margin-top:12px}
+.lead{font-size:clamp(17px,2.4vw,20px);max-width:36em;margin-top:22px}
+.pills{list-style:none;padding:0;margin:16px 0 14px;display:flex;flex-wrap:wrap;gap:8px}
+.pills li{background:#FFF0ED;border-radius:99px;padding:5px 13px;font-size:15px}
+</style>
+<div class="wrap">
+  <div class="top">
+    <div class="lang" role="group" aria-label="Language / Sprache">
+      <button type="button" id="l-en" aria-pressed="true">English</button>
+      <button type="button" id="l-de" aria-pressed="false" lang="de">Deutsch</button>
+    </div>
+    <button type="button" id="blank"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.5 7 8 10.500 11.500 7M2.500 14h11"/></svg><span data-de="Leeres PDF">Blank PDF</span></button>
+  </div>
+  <h1><span data-de="Dein Start bei">Your start at</span> <img src="logo-red.png" alt="Bella&amp;Bona" width="1201" height="211"></h1>
+  <p class="lead" data-de="Trag deine Daten ein und wir bereiten deinen Vertrag vor. Am Ende bekommst du ein PDF, das du uns per E-Mail schickst. Halte bereit:">Fill in your details and we’ll prepare your contract. At the end you get one PDF to email us. Have these ready:</p>
+  <ul class="pills">
+    <li data-de="Pass oder Ausweis">Passport or ID</li><li data-de="Steuer-ID">Tax ID</li><li data-de="Sozialversicherungsausweis">Social security card</li><li data-de="Gesundheitskarte">Health insurance card</li><li>IBAN</li><li data-de="Küche: Rote Karte">Kitchen: Red Card</li><li data-de="Fahrer:innen: Führerschein">Drivers: license</li>
+  </ul>
+  <p class="small" data-de="Diese Seite speichert und verschickt nichts von dem, was du einträgst. Es landet nur in deinem PDF.">This page doesn’t store or send anything you enter. It only goes into your PDF.</p>
+  <p id="top-msg" class="small" role="status"></p>
+</div>
+</header>
+
+<style>
+section{padding-block:36px;display:grid;gap:22px}
+#sections section+section,#s-docs{border-top:1px solid light-dark(#1D050526,#FFF0ED33)}
+.hd p{margin-top:8px;max-width:34em}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px 16px;align-items:start}
+.f{grid-column:span 12;border:0;padding:0;margin:0}
+.w4{grid-column:span 5}.w8{grid-column:span 7}
+.f>label,legend{display:block;font-weight:600;margin-bottom:6px;padding:0}
+input:not([type=radio],[type=file]){font:16px/1.3 Figtree,sans-serif;width:100%;height:48px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink)}
+[aria-invalid=true]:not(fieldset){border-color:var(--accent)!important;border-width:2.5px!important}
+.f small,.doc small{display:block;margin-top:6px}
+.err{color:var(--accent);font-weight:600;font-size:15px;margin-top:6px}
+.err::before{content:"!";display:inline-grid;place-items:center;width:18px;height:18px;margin-right:7px;border-radius:50%;background:var(--accent);color:var(--on);font-size:13px;line-height:1}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.opts label{position:relative;display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);cursor:pointer;line-height:1.3}
+.opts label:has(:checked){background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+.opts input{accent-color:var(--on);width:18px;height:18px;margin:0;flex:none}
+.doc{grid-column:span 12;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--field)}
+.add{position:relative;overflow:hidden;color:var(--accent)}
+.add input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.doc ul{grid-column:1/-1;list-style:none;margin:0;padding:0;display:grid;gap:8px}.doc ul:empty,.doc .err[hidden]{display:none}
+.doc li{display:flex;align-items:center;gap:12px}.doc li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc img{width:64px;height:48px;object-fit:cover;border-radius:6px}.doc .err{grid-column:1/-1;margin:0}
+.note{margin-top:24px}.note p{border:2px solid var(--accent);border-radius:12px;padding:14px 16px;font-weight:600}
+@media(min-width:480px){.n4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:600px){.w6{grid-column:span 6}.w4{grid-column:span 4}.w8{grid-column:span 8}}
+@media(max-width:480px){.doc{grid-template-columns:minmax(0,1fr)}.add{justify-self:start}}
+@media(min-width:900px){section{grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:40px}}
+</style>
+<main>
+<div class="wrap note" id="nosave" hidden><p data-de="In dieser Ansicht lässt sich das PDF nicht sichern. Schreib an harsh@bellabona.com, dann bekommst du das Formular als PDF.">This view can’t save the PDF. Write to harsh@bellabona.com and we’ll send you the form as a PDF.</p></div>
+<form id="form" novalidate>
+<div class="wrap" id="sections"></div>
+
+<div class="band">
+<style>
+.pad{position:relative}
+canvas{display:block;width:100%;height:170px;background:#fff;border:1.5px solid var(--line);border-radius:12px;touch-action:none;cursor:crosshair}
+#sig-x{position:absolute;right:10px;top:10px;font-size:14px;background:#FFF0ED}
+.main{background:var(--accent);border-color:var(--accent);color:var(--on);font-size:18px;min-height:54px;padding-inline:28px}
+.go{display:flex;flex-wrap:wrap;gap:12px}
+#done{background:#FFF0ED;border-radius:16px;padding:22px;display:grid;gap:12px;outline-offset:-3px}
+#done p{overflow-wrap:anywhere}#done .main{color:#FFF0ED}#tip:empty{display:none}
+</style>
+<section class="wrap">
+  <div class="hd"><h2 data-de="Unterschreiben und sichern">Sign and save</h2></div>
+  <div class="grid">
+    <p class="f" id="decl" data-de="Meine Angaben stimmen. Wenn sich etwas ändert, sage ich Bella&amp;Bona sofort Bescheid.">My details are correct. I’ll tell Bella&amp;Bona right away if anything changes.</p>
+    <p class="f small" id="priv" data-de="Bella&amp;Bona nutzt diese Angaben für deinen Vertrag, deine Anmeldung und dein Gehalt (Art. 6 Abs. 1 lit. b und c DSGVO). Sie gehen nur an die Lohnabrechnung, deine Krankenkasse und die zuständigen Behörden.">Bella&amp;Bona uses these details for your contract, your registration and your pay (Art. 6(1)(b) and (c) GDPR). They only go to payroll, your health insurer and the authorities responsible.</p>
+    <div class="f"><label id="sig-l" data-de="Unterschreib mit Finger oder Maus">Sign with your finger or mouse</label>
+      <div class="pad"><canvas id="sig" role="img" aria-labelledby="sig-l"></canvas><button type="button" id="sig-x" data-de="Löschen">Erase</button></div></div>
+    <div class="f w6"><label for="typed" data-de="Oder tipp deinen vollen Namen">Or type your full name</label><input id="typed" autocomplete="off" aria-describedby="sig-e"></div>
+    <p class="f err" id="sig-e" hidden></p>
+    <div class="f go"><button type="button" class="main" id="go" data-de="Mein PDF erstellen">Create my PDF</button><button type="button" id="clear" data-de="Formular leeren">Clear the form</button></div>
+    <p class="f" id="msg" role="status"></p>
+    <div class="f" id="done" tabindex="-1" hidden>
+      <h3 data-de="Dein PDF ist fertig">Your PDF is ready</h3>
+      <p><span data-de="Schick es per E-Mail an">Send it by email to</span> <b id="mail"></b></p>
+      <p class="go"><button type="button" class="main" id="share" data-de="PDF senden" hidden>Send the PDF</button><a class="btn main" id="write" data-de="E-Mail öffnen" hidden>Open email</a><a class="btn" id="again" data-de="PDF noch einmal laden" hidden>Download again</a><button type="button" id="copy" data-de="Adresse kopieren">Copy address</button></p>
+      <p class="small" id="tip" role="status"></p>
+      <p id="miss" hidden><b data-de="Fehlt noch, bitte nachschicken:">Still missing, please send it later:</b> <span id="miss-l"></span></p>
+    </div>
+  </div>
+</section>
+</div>
+</form>
+</main>
+<footer class="band"><style>footer{border-top:1px solid #1D050526;padding-block:18px;font-size:15px}footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px}footer a{padding-block:8px}</style><div class="wrap">
+  <a data-de="Impressum" data-link="https://bellabona.com/en/imprint https://bellabona.com/impressum" target="_blank" rel="noopener">Imprint</a>
+  <a data-de="Datenschutz" data-link="https://bellabona.com/en/privacy https://bellabona.com/datenschutz" target="_blank" rel="noopener">Privacy</a>
+</div></footer>
+
+<script>
+{
+/* ---------- What the form asks. The page and both PDFs are built from this list. ----------
+   w = width out of 12, req = must be filled in, soft = may follow later (listed as missing) */
+const MAIL='harsh@bellabona.com';
+const iso=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+const ago=y=>{const d=new Date;d.setFullYear(d.getFullYear()-y);return iso(d)};
+const sq=s=>s.replace(/\s/g,'').toUpperCase();
+const okTax=s=>{s=sq(s);if(!/^[1-9]\d{10}$/.test(s))return false;let p=10;for(const c of s.slice(0,10))p=((+c+p)%10||10)*2%11;return(11-p)%10===+s[10]};
+const okSv=s=>{s=sq(s);if(!/^\d{8}[A-Z]\d{3}$/.test(s))return false;const n=s.slice(0,8)+String(s.charCodeAt(8)-64).padStart(2,'0')+s.slice(9,11);return[...n].reduce((t,c,i)=>{const x=c*'212571212121'[i];return t+Math.floor(x/10)+x%10},0)%10===+s[11]};
+const okIban=s=>{s=sq(s);if(!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(s)||(s.startsWith('DE')&&s.length!==22))return false;let r=0;for(const c of(s.slice(4)+s.slice(0,4)).replace(/[A-Z]/g,c=>c.charCodeAt()-55))r=(r*10+ +c)%97;return r===1};
+const okTel=v=>/^[+\d][\d\s()/.-]*$/.test(v)&&v.replace(/\D/g,'').length>6;
+const tel=v=>!okTel(v)&&['Check the phone number.','Bitte prüf die Telefonnummer.'];
+
+const S=[
+{en:'About you',de:'Über dich',hint:['Write everything exactly as in your passport or ID.','Schreib alles genau so wie in deinem Pass oder Ausweis.'],f:[
+  {id:'first',w:6,en:'First name',de:'Vorname',req:1,ac:'given-name'},
+  {id:'last',w:6,en:'Last name',de:'Nachname',req:1,ac:'family-name'},
+  {id:'birthname',w:6,en:'Birth name, if different',de:'Geburtsname, falls anders'},
+  {id:'dob',w:6,en:'Date of birth',de:'Geburtsdatum',type:'date',req:1,ac:'bday',chk:v=>(v<'1920'||v>ago(14))&&['Check the date of birth.','Bitte prüf dein Geburtsdatum.']},
+  {id:'pob',w:6,en:'Place and country of birth',de:'Geburtsort und Geburtsland',req:1},
+  {id:'nat',w:6,en:'Nationality',de:'Staatsangehörigkeit',req:1},
+  {id:'pass',w:12,en:'Which passport do you have?',de:'Welchen Pass hast du?',req:1,opt:[['eu','German, EU, EEA or Swiss','Deutsch, EU, EWR oder Schweiz'],['other','Another country','Ein anderes Land']]}]},
+{en:'Your visa',de:'Dein Visum',if:[['pass','other']],only:['only with a passport from another country','nur mit Pass aus einem anderen Land'],docs:['d-visa'],hint:['Look at your visa or residence permit and copy what it says.','Schau auf dein Visum oder deinen Aufenthaltstitel und übernimm, was dort steht.'],f:[
+  {id:'land',w:6,en:'Country of your passport',de:'Land deines Passes',req:1},
+  {id:'visa',w:6,en:'Which visa or permit do you have?',de:'Welches Visum hast du?',req:1,hint:['For example student, work, Blue Card, family, job search','Zum Beispiel Studium, Arbeit, Blaue Karte, Familie, Jobsuche']},
+  {id:'status',w:12,en:'Visa status',de:'Status deines Visums',req:1,opt:[['valid','Valid','Gültig'],['perm','Permanent','Unbefristet'],['renew','Extension applied for','Verlängerung beantragt'],['wait','Not issued yet','Noch nicht erteilt']]},
+  {id:'visato',w:6,en:'Visa valid until',de:'Visum gültig bis',type:'date',req:1,if:[['status','valid','renew']],chk:v=>val('status')==='valid'&&v<iso(new Date)&&['This date is in the past.','Dieses Datum liegt in der Vergangenheit.']}]},
+{en:'Address and contact',de:'Adresse und Kontakt',f:[
+  {id:'street',w:12,en:'Street and house number',de:'Straße und Hausnummer',req:1,ac:'street-address'},
+  {id:'zip',w:4,en:'Postal code',de:'PLZ',req:1,ac:'postal-code',im:'numeric'},
+  {id:'city',w:8,en:'City',de:'Ort',req:1,ac:'address-level2'},
+  {id:'phone',w:6,en:'Mobile number',de:'Handynummer',type:'tel',req:1,ac:'tel',chk:tel},
+  {id:'email',w:6,en:'Email',de:'E-Mail',type:'email',req:1,ac:'email',chk:v=>!/^\S+@\S+\.\S{2,}$/.test(v)&&['Check the email address.','Bitte prüf die E-Mail-Adresse.']}]},
+{en:'Your job',de:'Dein Job',f:[
+  {id:'role',w:12,en:'I’m joining as',de:'Ich starte als',req:1,opt:[['driver','Driver','Fahrer:in'],['kitchen','Kitchen staff','Küchenkraft'],['other','Office or other','Büro oder anderes']]},
+  {id:'main',w:12,en:'Is this your main job?',de:'Ist das dein Hauptjob?',hint:['This sets your tax class.','Davon hängt deine Steuerklasse ab.'],req:1,opt:[['yes','Yes','Ja'],['no','No, I have another job','Nein, ich habe noch einen Job']]},
+  {id:'start',w:6,en:'Start date, if agreed',de:'Startdatum, falls vereinbart',type:'date',chk:v=>v<'2024'&&['Check the start date.','Bitte prüf das Startdatum.']}]},
+{en:'Pay and insurance',de:'Gehalt und Versicherung',hint:['Don’t have a number yet? Leave it empty and send it later.','Nummer noch nicht da? Lass das Feld leer und schick sie nach.'],f:[
+  {id:'tax',w:6,en:'Tax ID (Steuer-ID)',de:'Steuer-ID',soft:1,im:'numeric',hint:['11 digits','11 Ziffern'],chk:v=>!okTax(v)&&['That tax ID isn’t valid. Check for a typo.','Diese Steuer-ID stimmt nicht. Bitte auf Tippfehler prüfen.'],fmt:v=>sq(v).replace(/^(\d\d)(\d{3})(\d{3})(\d{3})$/,'$1 $2 $3 $4')},
+  {id:'sv',w:6,en:'Social security number',de:'Sozialversicherungsnummer',soft:1,hint:['8 digits, a letter, 3 digits','8 Ziffern, ein Buchstabe, 3 Ziffern'],chk:v=>!okSv(v)&&['That number isn’t valid. Check for a typo.','Diese Nummer stimmt nicht. Bitte auf Tippfehler prüfen.'],fmt:v=>sq(v).replace(/^(\d\d)(\d{6})([A-Z])(\d{3})$/,'$1 $2 $3 $4')},
+  {id:'kk',w:6,en:'Health insurance company',de:'Krankenkasse',soft:1},
+  {id:'kv',w:6,en:'Health insurance number',de:'Versichertennummer',soft:1,hint:['On the front of your card','Vorne auf deiner Karte']},
+  {id:'iban',w:6,en:'IBAN',de:'IBAN',soft:1,chk:v=>!okIban(v)&&['That IBAN isn’t valid. Check for a typo.','Diese IBAN stimmt nicht. Bitte auf Tippfehler prüfen.'],fmt:v=>sq(v).replace(/(.{4})(?=.)/g,'$1 ')},
+  {id:'holder',w:6,en:'Account holder, if not you',de:'Kontoinhaber:in, falls nicht du'}]},
+{en:'Emergency contact',de:'Notfallkontakt',hint:['Who should we call if something happens? Optional.','Wen sollen wir anrufen, wenn etwas passiert? Freiwillig.'],f:[
+  {id:'sosname',w:6,en:'Contact’s name',de:'Name der Kontaktperson'},
+  {id:'sosphone',w:6,en:'Contact’s phone number',de:'Telefonnummer der Kontaktperson',type:'tel',chk:tel}]}];
+
+const D=[
+  {id:'d-id',en:'Passport or ID',de:'Pass oder Ausweis',hint:['Passport: photo page. ID card: front and back.','Pass: Seite mit Foto. Ausweis: Vorder- und Rückseite.']},
+  {id:'d-visa',en:'Visa or residence permit',de:'Visum oder Aufenthaltstitel',if:[['pass','other']],only:['passport from another country','Pass aus einem anderen Land'],hint:['Photo of front and back, plus the extra sheet if you have one. Extension applied for? Add the letter from the immigration office.','Foto von Vorder- und Rückseite, dazu das Zusatzblatt, falls vorhanden. Verlängerung beantragt? Füg die Bescheinigung der Ausländerbehörde hinzu.']},
+  {id:'d-sv',en:'Social security card or letter',de:'Sozialversicherungsausweis oder Schreiben',hint:['First job in Germany? You get this later.','Erster Job in Deutschland? Das bekommst du später.']},
+  {id:'d-red',en:'Red Card',de:'Rote Karte (Gesundheitsausweis)',if:[['role','kitchen']],only:['kitchen staff only','nur Küche'],hint:['You can’t start in the kitchen without it.','Ohne sie kannst du nicht in der Küche starten.']},
+  {id:'d-lic',en:'Driver’s license',de:'Führerschein',if:[['role','driver']],only:['drivers only','nur Fahrer:innen'],hint:['Front and back.','Vorder- und Rückseite.']}];
+
+/* ---------- Page ---------- */
+const $=i=>document.getElementById(i),F=S.flatMap(s=>s.f.map(f=>Object.assign(f,{if:[...s.if||[],...f.if||[]]})));
+let lang='en';
+const L=(en,de)=>lang==='de'?de:en;
+const tag=(t,at,en,de)=>`<${t} ${at} data-de="${de}">${en}</${t}>`;
+const err=id=>`<p class="err" id="${id}-e" hidden></p>`;
+const field=f=>{
+  const hint=f.hint?tag('small',`id="${f.id}-h"`,...f.hint):'',by=`aria-describedby="${f.hint?f.id+'-h ':''}${f.id}-e"`;
+  return f.opt
+    ?`<fieldset class="f w${f.w}" id="f-${f.id}" role="radiogroup" ${by}>${tag('legend','',f.en,f.de)}<div class="opts n${f.opt.length}">${f.opt.map(o=>`<label><input type="radio" name="${f.id}" id="${f.id}-${o[0]}" value="${o[0]}">${tag('span','',o[1],o[2])}</label>`).join('')}</div>${hint}${err(f.id)}</fieldset>`
+    :`<div class="f w${f.w}" id="f-${f.id}">${tag('label',`for="${f.id}"`,f.en,f.de)}<input id="${f.id}" name="${f.id}" type="${f.type||'text'}" autocomplete="${f.ac||'off'}" ${f.im?`inputmode="${f.im}"`:''} ${f.fmt?'autocapitalize="characters" spellcheck="false"':''} ${by}>${hint}${err(f.id)}</div>`};
+const slot=d=>`<div class="doc" id="f-${d.id}"><div>${tag('b','',d.en,d.de)}${tag('small','',...d.hint)}</div><label class="add">${tag('span','','Add photo or PDF','Foto oder PDF')}<input type="file" id="${d.id}" accept="image/jpeg,image/png,application/pdf" multiple aria-label="${d.en} / ${d.de}"></label><ul id="${d.id}-l"></ul>${err(d.id)}</div>`;
+const placed=S.flatMap(s=>s.docs||[]);
+const sect=(s,body)=>`<section><div class="hd">${tag('h2','',s.en,s.de)}${s.hint?tag('p','',...s.hint):''}</div><div class="grid">${body}</div></section>`;
+$('sections').innerHTML=S.map(s=>sect(s,s.f.map(field).join('')+(s.docs||[]).map(i=>slot(D.find(d=>d.id===i))).join(''))).join('')+
+  sect({en:'Your documents',de:'Deine Dokumente',hint:['Take clear photos or add PDFs. Missing something? Send it later.','Mach scharfe Fotos oder füg PDFs hinzu. Fehlt etwas? Schick es nach.']},
+  D.filter(d=>!placed.includes(d.id)).map(slot).join(''));
+
+const val=id=>{const r=document.querySelector(`input[type=radio][name=${id}]`);return r?document.querySelector(`input[name=${id}]:checked`)?.value||'':$(id).value.trim()};
+const on=x=>(x.if||[]).every(([id,...ok])=>ok.includes(val(id)));   // is this question or document needed?
+const sync=()=>{[...F,...D].forEach(x=>$('f-'+x.id).hidden=!on(x));S.forEach((s,i)=>$('sections').children[i].hidden=!on(s))};
+const say=(e,m)=>{e.hidden=!m;if(m){[e.dataset.en,e.dataset.de]=m;e.textContent=L(...m)}};
+const setLang=l=>{lang=l;document.documentElement.lang=l;
+  document.querySelectorAll('[data-de]').forEach(e=>{e.dataset.en??=e.textContent;e.textContent=e.dataset[l]});
+  document.querySelectorAll('[data-link]').forEach(a=>a.href=a.dataset.link.split(' ')[+(l==='de')]);
+  for(const x of['en','de'])$('l-'+x).setAttribute('aria-pressed',x===l);if(!$('done').hidden)showMissing()};
+
+/* ---------- Checks ---------- */
+const bad=f=>{if(!on(f))return null;const v=val(f.id);
+  if($(f.id)?.validity.badInput)return['Check the date.','Bitte prüf das Datum.'];
+  if(!v)return f.req?(f.opt?['Please choose one.','Bitte auswählen.']:['Please fill this in.','Bitte ausfüllen.']):null;
+  if(!f.opt&&/[^\u0020-\u024F\u0300-\u036F\u1E00-\u1EFF\u2010-\u201F]/.test(v))return['Use Latin letters, as in your passport.','Bitte lateinische Buchstaben, wie im Pass.'];
+  return f.chk?.(v)||null};
+const check=f=>{const m=bad(f);say($(f.id+'-e'),m);($(f.id)||$('f-'+f.id)).setAttribute('aria-invalid',!!m);return m};
+const signed=()=>ink.some(s=>s.length>2)||$('typed').value.trim();
+const missing=()=>[...F.filter(f=>f.soft&&on(f)&&!val(f.id)),...D.filter(d=>on(d)&&!files[d.id].length)];
+const showMissing=()=>{const m=missing();$('miss').hidden=!m.length;$('miss-l').textContent=m.map(x=>L(x.en,x.de)).join(', ')};
+
+const find=e=>F.find(f=>f.id===e.target.name);
+$('form').addEventListener('focusout',e=>{const f=find(e);if(!f||f.opt)return;if(f.fmt)e.target.value=f.fmt(e.target.value);if(e.target.value||e.target.validity.badInput)check(f)});
+$('form').addEventListener('input',e=>{const f=find(e);if(f&&!$(f.id+'-e').hidden)check(f);sync();$('done').hidden=true;$('msg').textContent='';if(e.target.id==='typed')say($('sig-e'),null)});
+
+/* ---------- Document photos: shrunk on the device, kept in memory only ---------- */
+const files=Object.fromEntries(D.map(d=>[d.id,[]]));
+const shrink=async file=>{const u=URL.createObjectURL(file),im=new Image;try{im.src=u;await im.decode();
+  const k=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  return await new Promise((r,j)=>c.toBlob(b=>b?r(b):j(new Error('image')),'image/jpeg',.85))}finally{URL.revokeObjectURL(u)}};
+const list=d=>$(d.id+'-l').replaceChildren(...files[d.id].map(x=>{const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('button');
+  if(x.url){const i=new Image;i.src=x.url;i.alt='';li.append(i)}s.textContent=x.name;b.type='button';b.dataset.en='Remove';b.dataset.de='Entfernen';b.textContent=L('Remove','Entfernen');
+  b.onclick=()=>{if(x.url)URL.revokeObjectURL(x.url);files[d.id]=files[d.id].filter(y=>y!==x);list(d);$('done').hidden=true;$(d.id).focus()};li.append(s,b);return li}));
+for(const d of D)$(d.id).onchange=async e=>{const picked=[...e.target.files];e.target.value='';say($(d.id+'-e'),null);
+  for(const f of picked)try{
+    if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){await libs();const b=await f.arrayBuffer();await PDFLib.PDFDocument.load(b);files[d.id].push({name:f.name,pdf:b})}
+    else{const b=await shrink(f);files[d.id].push({name:f.name,img:b,url:URL.createObjectURL(b)})}
+  }catch{say($(d.id+'-e'),[`Can’t read ${f.name}. Use a JPG, a PNG or an unlocked PDF.`,`${f.name} lässt sich nicht lesen. Nimm ein JPG, ein PNG oder ein PDF ohne Passwort.`])}
+  list(d)};
+
+/* ---------- Signature: strokes stored relative to the pad's width ---------- */
+let ink=[],cur=null;const cv=$('sig'),cx=cv.getContext('2d');
+const draw=()=>{const r=cv.getBoundingClientRect(),k=window.devicePixelRatio||1;if(!r.width)return;cv.width=r.width*k;cv.height=r.height*k;cx.scale(k,k);cx.lineWidth=2.2;cx.lineCap=cx.lineJoin='round';cx.strokeStyle='#1D0505';
+  for(const s of ink){cx.beginPath();s.forEach(([x,y],i)=>cx[i?'lineTo':'moveTo'](x*r.width,y*r.width));if(s.length<2)cx.lineTo(s[0][0]*r.width+.1,s[0][1]*r.width);cx.stroke()}};
+const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.width].map(n=>+n.toFixed(4))};
+cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);ink.push(cur=[at(e)]);draw();say($('sig-e'),null);$('done').hidden=true};
+cv.onpointermove=e=>{if(cur){cur.push(at(e));draw()}};
+cv.onpointerup=cv.onpointercancel=()=>{cur=null};
+$('sig-x').onclick=()=>{ink=[];draw();$('done').hidden=true};
+const ro=new ResizeObserver(draw);ro.observe(cv);
+
+/* ---------- PDF: blank = fields to type into, otherwise the finished form plus the documents ---------- */
+const LIBS=[['https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js','sha512-z8IYLHO8bTgFqj+yrPyIJnzBDf7DDhWwiEsk4sY+Oe6J2M+WQequeGS7qioI5vT6rXgVRb4K1UVQC5ER7MKzKQ=='],
+  ['https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js','sha512-nN5LMjOUxjpCutlx3vCE453XaDaDYhjwM+0uYxHMo7wVW9SLhLi6kspqdcuWGrLYHkENUwtkiNeSlVflBQAQGQ==']];
+const script=([src,hash])=>new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.integrity=hash;s.crossOrigin='anonymous';s.onload=r;s.onerror=()=>j(new Error(src));document.head.append(s)});
+let lib;const libs=()=>lib??=Promise.all(LIBS.map(script)).catch(e=>{lib=null;throw e});
+const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);return r.arrayBuffer()};
+
+const make=async blank=>{
+  await libs();
+  const {PDFDocument,PDFName,PDFHexString,StandardFonts,LineCapStyle,rgb}=PDFLib,hex=h=>rgb(...[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255));
+  const INK=hex('#1D0505'),RED=hex('#9A0103'),PINK=hex('#FEACCF'),LIGHT=hex('#FFF0ED'),LINE=hex('#B58F92'),WHITE=rgb(1,1,1);
+  const d=await PDFDocument.create();d.registerFontkit(fontkit);d.setTitle('Bella&Bona new joiner form');d.setLanguage('en');
+  const [R,B,H]=await Promise.all([get('figtree-400.ttf').then(b=>d.embedFont(b,{subset:true})),get('figtree-600.ttf').then(b=>d.embedFont(b,{subset:true})),get('roc-bold.ttf').then(b=>d.embedFont(b,{subset:true}))]);
+  const logo=await d.embedPng(await get('logo-red.png')),form=blank?d.getForm():null,helv=blank?await d.embedFont(StandardFonts.Helvetica):null;
+  const sets=new Map([R,B,H].map(f=>[f,new Set(f.getCharacterSet())]));
+  // a letter the font lacks falls back to its base letter (ễ becomes e)
+  const fit=(s,f)=>{const has=c=>sets.get(f).has(c.codePointAt());return[...s.normalize('NFC')].map(c=>has(c)?c:[...c.normalize('NFD')].find(has)||'?').join('')};
+  const W=595,T=842,M=42,CW=W-2*M,G=12;let p,y;
+  const wid=(s,f,z)=>f.widthOfTextAtSize(fit(s,f),z);
+  const tx=(s,x,yy,f,z,c=INK)=>p.drawText(fit(s,f),{x,y:yy,size:z,font:f,color:c});
+  const two=(en,de,x,yy,z,c,max=CW)=>{while(de!==en&&wid(en,B,z)+wid(' / '+de,R,z)>max&&z>5)z-=.25;tx(en,x,yy,B,z,c);if(de!==en)tx(' / '+de,x+wid(en,B,z),yy,R,z,c)};
+  const page=()=>{p=d.addPage([W,T]);y=T-M};
+  const need=n=>{if(y-n<48)page()};
+  const para=(s,f,z,c)=>{let l='';const out=[];for(const k of s.split(' ')){const n=l?l+' '+k:k;if(wid(n,f,z)>CW){out.push(l);l=k}else l=n}out.push(l);need(out.length*z*1.4);for(const o of out){y-=z*1.4;tx(o,M,y,f,z,c)}};
+  const head=(s,next)=>{need(26+next);y-=25;tx(s.en,M,y,H,16,RED);tx(s.de,M+wid(s.en,H,16)+8,y,R,10);y-=5};
+  const tip=(q,s)=>q.acroField.dict.set(PDFName.of('TU'),PDFHexString.fromText(s));
+  const text=(id,label,x,yy,w,h)=>{const q=form.createTextField(id);q.addToPage(p,{x,y:yy,width:w,height:h,font:helv,textColor:INK,backgroundColor:LIGHT,borderColor:LINE,borderWidth:.75});q.setFontSize(10);tip(q,label)};
+  const box=(x,yy,w,h)=>p.drawRectangle({x,y:yy,width:w,height:h,color:LIGHT,borderColor:LINE,borderWidth:.75});
+  const tick={width:12,height:12,borderColor:RED,borderWidth:1,backgroundColor:WHITE,textColor:RED};
+  const cell=(f,x,w)=>{const b=y-34;
+    two(f.en,f.de+(blank&&f.type==='date'?' (dd.mm.yyyy)':''),x,y-9,8);
+    if(blank&&f.opt){const g=form.createRadioGroup(f.id);tip(g,f.en+' / '+f.de);let ox=x,z=8.5,gap=16;const len=o=>17+wid(o[1],B,z)+wid(' / '+o[2],R,z)+gap;while(f.opt.reduce((t,o)=>t+len(o),-gap)>w){z-=.25;gap=9}for(const o of f.opt){g.addOptionToPage(o[0],p,{...tick,x:ox,y:b+4});two(o[1],o[2],ox+17,b+7,z);ox+=len(o)}return}
+    if(blank)return text(f.id,f.en+' / '+f.de,x,b,w,20);
+    box(x,b,w,20);let v=val(f.id),z=10.5,c=INK;
+    if(v&&f.opt){const o=f.opt.find(o=>o[0]===v);v=o[1]+' / '+o[2]}else if(v&&f.type==='date')v=v.split('-').reverse().join('.');
+    if(!v&&f.soft){v='Missing / Fehlt';c=RED}
+    if(v){while(wid(v,R,z)>w-14&&z>5)z-=.25;tx(v,x+7,b+6.5,R,z,c)}};
+
+  page();p.drawRectangle({x:0,y:T-80,width:W,height:80,color:PINK});p.drawImage(logo,{x:M,y:T-55,width:171,height:30});
+  tx('New joiner form',W-M-wid('New joiner form',H,20),T-42,H,20);tx('Personalfragebogen',W-M-wid('Personalfragebogen',R,10),T-57,R,10);y=T-86;
+  const gone=blank?[]:missing();
+  if(gone.length){y-=8;para('Still missing / Fehlt noch: '+gone.map(x=>x.en).join(', '),B,9.5,RED)}
+  for(const s of S){if(!blank&&!on(s))continue;const fs=s.f.filter(f=>blank||on(f));let rows=0,sum=12;for(const f of fs){if(sum+f.w>12){rows++;sum=0}sum+=f.w}
+    head(blank&&s.only?{en:s.en,de:s.de+' – '+s.only.join(' / ')}:s,rows*37);let used=0;
+    for(const f of fs){if(used+f.w>12){y-=37;used=0}if(!used)need(37);const u=(CW+G)/12;cell(f,M+used*u,f.w*u-G);used+=f.w}
+    y-=37}
+  head({en:blank?'Send photos of':'Documents',de:blank?'Schick Fotos von':'Dokumente'},70);
+  for(const x of D){if(!blank&&!on(x))continue;need(19);y-=18;
+    if(blank){const q=form.createCheckBox(x.id);q.addToPage(p,{...tick,x:M,y:y-2});tip(q,x.en+' / '+x.de);const o=x.only;two(x.en+(o?' – '+o[0]:''),x.de+(o?' – '+o[1]:''),M+18,y+1,9,INK,CW-18)}
+    else{const n=files[x.id].length;two(x.en,x.de,M,y,9.5);const s=n?'attached / liegt bei':'missing / fehlt';tx(s,W-M-wid(s,B,9.5),y,B,9.5,n?INK:RED)}}
+  head({en:'Signature',de:'Unterschrift'},150);y-=2;
+  for(const i of['decl','priv'])for(const l of['en','de'])para($(i).dataset[l]??$(i).textContent,i==='decl'?B:R,i==='decl'?9:7.5);
+  need(86);y-=14;two('Date','Datum',M,y,8);two(blank?'Sign by hand or type your full name':'Signature',blank?'Unterschreib oder tipp deinen vollen Namen':'Unterschrift',M+132,y,8);y-=58;
+  if(blank){text('date','Date / Datum (dd.mm.yyyy)',M,y+33,120,20);text('signature','Signature / Unterschrift',M+132,y,CW-132,53);
+    y-=20;tx('Email this form and your photos to '+MAIL,M,y,B,10,RED);y-=13;tx('Schick dieses Formular und deine Fotos per E-Mail an '+MAIL,M,y,R,9)}
+  else{box(M,y+33,120,20);tx(iso(new Date).split('-').reverse().join('.'),M+7,y+39.5,R,10.5);box(M+132,y,CW-132,53);
+    if(ink.some(s=>s.length>2)){const all=ink.flat(),x0=Math.min(...all.map(a=>a[0])),y0=Math.min(...all.map(a=>a[1])),k=Math.min(240,45/(Math.max(...all.map(a=>a[1]))-y0||.01));
+      for(const s of ink)p.drawSvgPath('M'+(s.length<2?[s[0],s[0]]:s).map(a=>((a[0]-x0)*k).toFixed(2)+' '+((a[1]-y0)*k).toFixed(2)).join('L'),{x:M+142,y:y+49,borderColor:INK,borderWidth:1.2,borderLineCap:LineCapStyle.Round})}
+    else tx($('typed').value.trim(),M+142,y+21,R,14)}
+  const n=d.getPageCount(),who=blank?'':` · ${val('first')} ${val('last')}`;
+  d.getPages().forEach((q,i)=>{p=q;tx(`Bella&Bona new joiner form${who}`,M,26,R,8);const s=`${i+1} / ${n}`;tx(s,W-M-wid(s,R,8),26,R,8)});
+  if(!blank)for(const x of D){if(!on(x))continue;const im=files[x.id].filter(f=>f.img);
+    for(let i=0;i<im.length;i+=2){const pair=im.slice(i,i+2),h=pair.length>1?372:756;page();two(x.en,x.de,M,T-34,10);const s='Copy / Kopie'+who;tx(s,W-M-wid(s,R,9),T-34,R,9);let yy=T-46;
+      for(const f of pair){const j=await d.embedJpg(await f.img.arrayBuffer()),k=Math.min(CW/j.width,h/j.height);p.drawImage(j,{x:(W-j.width*k)/2,y:yy-j.height*k,width:j.width*k,height:j.height*k});yy-=h+12}}
+    for(const f of files[x.id].filter(f=>f.pdf)){const src=await PDFDocument.load(f.pdf);for(const c of await d.copyPages(src,src.getPageIndices()))d.addPage(c)}}
+  return d.save()};
+
+/* ---------- Saving: through Claude when opened there, as a normal download anywhere else ---------- */
+let pdf=null,link='';
+const save=async(bytes,name)=>{pdf=new File([bytes],name,{type:'application/pdf'});
+  if(window.claude?.use){const dl=await window.claude.use('downloads');if(!dl)throw{code:'unavailable'};await dl.save({filename:name,data:pdf});return}
+  URL.revokeObjectURL(link);link=URL.createObjectURL(pdf);const a=$('again');a.href=link;a.download=name;a.click()};
+const next=()=>{const out=!window.claude?.use,phone=out&&matchMedia('(pointer:coarse)').matches&&!!navigator.canShare?.({files:[pdf]});  // phones: share sheet with the PDF already attached
+  $('share').hidden=!phone;$('write').hidden=!out||phone;$('again').hidden=!out;$('tip').textContent=phone?'':L('Attach the PDF from your Downloads folder.','Häng das PDF aus deinem Download-Ordner an.');const who=val('first')+' '+val('last');
+  $('write').href=`mailto:${MAIL}?subject=${encodeURIComponent(L('New joiner form: ','Personalfragebogen: ')+who)}&body=${encodeURIComponent(L('Hello,\n\nmy new joiner form is attached.\n\n','Hallo,\n\nim Anhang ist mein Personalfragebogen.\n\n')+who)}`};
+$('share').onclick=()=>{navigator.clipboard?.writeText(MAIL).then(()=>$('tip').textContent=L('The address is copied. Choose your mail app and paste it into “To”.','Die Adresse ist kopiert. Wähl deine Mail-App und füg sie bei „An“ ein.')).catch(()=>{});navigator.share({files:[pdf]}).catch(()=>{})};
+const why=e=>({declined:['Not saved. Press the button again when you’re ready.','Nicht gesichert. Drück den Knopf noch einmal, wenn du so weit bist.'],
+  rate_limited:['Please wait a moment and try again.','Bitte warte kurz und versuch es noch einmal.'],
+  host_unavailable:['This app can’t save files. Open the form in a browser.','Diese App kann keine Dateien sichern. Öffne das Formular im Browser.']}[e?.code]
+  ||(e?.code?[`This view can’t save the PDF. Write to ${MAIL}.`,`In dieser Ansicht lässt sich das PDF nicht sichern. Schreib an ${MAIL}.`]:['The PDF could not be created. Check your connection and try again.','Das PDF konnte nicht erstellt werden. Prüf deine Verbindung und versuch es noch einmal.']));
+const run=async(btn,out,job)=>{btn.disabled=true;out.textContent=L('Creating the PDF …','PDF wird erstellt …');try{await job();out.textContent=''}catch(e){console.error(e);out.textContent=L(...why(e))}btn.disabled=false};
+window.claude?.use?.('downloads').then(d=>{$('nosave').hidden=!!d});
+
+$('blank').onclick=()=>run($('blank'),$('top-msg'),async()=>{await save(await make(true),'Bella-Bona_new-joiner-form.pdf');$('done').hidden=true});
+$('go').onclick=()=>{$('done').hidden=true;const e=F.filter(check),sig=signed()?null:['Please sign or type your name.','Bitte unterschreib oder tipp deinen Namen.'];say($('sig-e'),sig);
+  const n=e.length+!!sig;if(n){$('msg').textContent=L(n>1?`${n} answers still need your attention.`:'1 answer still needs your attention.',n>1?`Bei ${n} Angaben fehlt noch etwas.`:'Bei einer Angabe fehlt noch etwas.');
+    const f=e[0],t=f?$(f.id)||$(f.id+'-'+f.opt[0][0]):$('typed');t.focus({preventScroll:true});t.scrollIntoView({block:'center'});return}
+  run($('go'),$('msg'),async()=>{const nm=s=>val(s).normalize('NFC').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'');await save(await make(false),`${nm('last')}_${nm('first')}_new-joiner.pdf`);next();$('done').hidden=false;showMissing();$('done').focus()})};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(MAIL);$('copy').textContent=L('Copied','Kopiert')}catch{getSelection().selectAllChildren($('mail'))}};
+$('mail').textContent=MAIL;
+let armed;$('clear').onclick=()=>{const b=$('clear');if(!armed){armed=setTimeout(()=>{armed=0;b.textContent=b.dataset[lang]},5000);b.textContent=L('Press again to clear everything','Noch einmal drücken, um alles zu leeren');return}
+  clearTimeout(armed);armed=0;b.textContent=b.dataset[lang];$('form').reset();for(const d of D){files[d.id].forEach(x=>x.url&&URL.revokeObjectURL(x.url));files[d.id]=[];list(d);say($(d.id+'-e'),null)}
+  ink=[];draw();F.forEach(f=>{say($(f.id+'-e'),null);($(f.id)||$('f-'+f.id)).removeAttribute('aria-invalid')});say($('sig-e'),null);$('msg').textContent='';$('done').hidden=true;sync();scrollTo(0,0)};
+for(const l of['en','de'])$('l-'+l).onclick=()=>setLang(l);
+
+/* ---------- Start; after an update of the page, put back what was typed (never bank, tax or insurance numbers) ---------- */
+const PRIVATE=['iban','tax','sv','kv'];
+window.claude?.hot?.snapshot?.(()=>({lang,ink,typed:$('typed').value,v:F.filter(f=>!PRIVATE.includes(f.id)).map(f=>[f.id,val(f.id)])}));
+const start=s=>{for(const [id,v] of s?.v||[]){const f=F.find(f=>f.id===id);if(!f||!v)continue;if(f.opt){const r=$(id+'-'+v);if(r)r.checked=true}else $(id).value=v}
+  ink=s?.ink||[];$('typed').value=s?.typed||'';setLang(s?.lang==='de'?'de':'en');sync();draw()};
+setLang('en');sync();
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
